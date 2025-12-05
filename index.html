@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS TET Biology Bilingual Test</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f8ff; padding: 20px; }
+        .container { max-width: 850px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-top: 5px solid #28a745; }
+        h1 { text-align: center; color: #28a745; margin-bottom: 5px; }
+        
+        /* Timer Styles */
+        .timer-bar {
+            position: sticky; top: 0; background: #dc3545; color: #fff; padding: 12px; 
+            text-align: center; font-size: 18px; font-weight: bold; border-radius: 0 0 10px 10px; z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); margin: -25px -25px 20px -25px;
+        }
+        
+        /* Question Styles */
+        .question-box { margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 20px; }
+        .q-header { display: flex; align-items: flex-start; margin-bottom: 15px; }
+        .q-num { background: #28a745; color: white; padding: 5px 10px; border-radius: 5px; font-weight: bold; margin-right: 10px; font-size: 14px; }
+        
+        .q-text-eng { font-size: 17px; font-weight: bold; color: #333; display: block; margin-bottom: 5px; }
+        .q-text-tel { font-size: 16px; color: #d63384; font-weight: 600; font-family: 'Gautami', sans-serif; } /* Telugu in Pink */
+
+        .options { margin-left: 45px; }
+        .options label { 
+            display: block; padding: 10px; cursor: pointer; border-radius: 6px; 
+            transition: 0.2s; border: 1px solid #eee; margin-bottom: 8px; background: #fff;
+        }
+        .options label:hover { background-color: #e6fffa; border-color: #28a745; }
+        
+        /* Result Styles */
+        .correct-answer { background-color: #d4edda !important; border: 1px solid #28a745 !important; color: #155724; }
+        .wrong-answer { background-color: #f8d7da !important; border: 1px solid #dc3545 !important; color: #721c24; }
+        
+        .explanation { 
+            margin-left: 45px; font-size: 14px; color: #055160; margin-top: 10px; 
+            background-color: #cff4fc; padding: 10px; border-radius: 5px; display: none; 
+            border-left: 4px solid #0dcaf0;
+        }
+        
+        #result-area { text-align: center; margin-top: 20px; padding: 25px; background: #fff3cd; border-radius: 8px; display: none; border: 2px dashed #ffc107; }
+        #score-display { font-size: 28px; font-weight: bold; color: #333; margin: 10px 0; }
+        
+        button.submit-btn {
+            background-color: #007bff; color: white; border: none; padding: 15px 30px; 
+            font-size: 18px; cursor: pointer; border-radius: 5px; width: 100%; margin-top: 20px;
+            font-weight: bold; transition: background 0.3s;
+        }
+        button.submit-btn:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="timer-bar" id="timer">⏳ Time Left: 15:00</div>
+    
+    <h1>Biology / Biological Science</h1>
+    <p style="text-align:center; color:#666;">TS TET Paper-II (Classes 6-8 Syllabus)<br><strong>Bilingual Test (30 Marks)</strong></p>
+    
+    <form id="quizForm">
+        <div id="questions-container">
+            </div>
+
+        <button type="button" class="submit-btn" onclick="submitQuiz()">Submit Test</button>
+    </form>
+
+    <div id="result-area">
+        <h2>Test Completed!</h2>
+        <div id="score-display"></div>
+        <p>Please scroll down to review your answers.</p>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor: pointer; background: #6c757d; color: white; border: none; border-radius: 5px;">Re-take Test</button>
+    </div>
+</div>
+
+<script>
+    // 30 Bilingual Questions (Eng + Tel)
+    const questions = [
+        { 
+            q_eng: "Who discovered the 'Cell' for the first time?",
+            q_tel: "కణం (Cell) ను మొదటిసారిగా కనుగొన్న శాస్త్రవేత్త ఎవరు?",
+            options: ["Robert Brown (రాబర్ట్ బ్రౌన్)", "Robert Hooke (రాబర్ట్ హుక్)", "Leeuwenhoek (ల్యూవెన్ హాక్)", "Schleiden (స్క్లీడన్)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Which of the following is called the 'Powerhouse of the Cell'?",
+            q_tel: "'కణశక్తి భాండాగారాలు' (Power house of the cell) అని వేటిని పిలుస్తారు?",
+            options: ["Ribosomes (రిబోజోమ్స్)", "Lysosomes (లైసోజోమ్స్)", "Mitochondria (మైటోకాండ్రియా)", "Chloroplast (హరితరేణువు)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Iodine test is used to detect the presence of?",
+            q_tel: "అయోడిన్ పరీక్ష ద్వారా ఆహారంలో దీనిని నిర్ధారించవచ్చు?",
+            options: ["Proteins (ప్రోటీన్లు)", "Fats (కొవ్వులు)", "Starch (పిండి పదార్థం)", "Vitamins (విటమిన్లు)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Which blood group is known as 'Universal Donor'?",
+            q_tel: "సార్వత్రిక దాత (Universal Donor) అని ఏ రక్త వర్గాన్ని పిలుస్తారు?",
+            options: ["O Negative (O నెగటివ్)", "AB Positive (AB పాజిటివ్)", "A Positive (A పాజిటివ్)", "B Negative (B నెగటివ్)"], 
+            ans: 0 
+        },
+        { 
+            q_eng: "Which gas is released during Photosynthesis?",
+            q_tel: "కిరణజన్య సంయోగక్రియలో వెలువడే వాయువు ఏది?",
+            options: ["Carbon dioxide (కార్బన్ డై ఆక్సైడ్)", "Nitrogen (నైట్రోజన్)", "Oxygen (ఆక్సిజన్)", "Hydrogen (హైడ్రోజన్)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Which acid is present in the sting of an ant?",
+            q_tel: "చీమ కుట్టినప్పుడు మన శరీరంలోకి విడుదలయ్యే ఆమ్లం ఏది?",
+            options: ["Lactic acid (లాక్టిక్ ఆమ్లం)", "Citric acid (సిట్రిక్ ఆమ్లం)", "Formic acid (ఫార్మిక్ ఆమ్లం)", "Acetic acid (ఎసిటిక్ ఆమ్లం)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Rickets is caused due to the deficiency of?",
+            q_tel: "రికెట్స్ (Rickets) వ్యాధి ఏ విటమిన్ లోపం వల్ల వస్తుంది?",
+            options: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Which organism is called the 'Farmer's Friend'?",
+            q_tel: "'రైతు మిత్రుడు' అని ఏ జీవిని పిలుస్తారు?",
+            options: ["Snake (పాము)", "Earthworm (వానపాము)", "Rat (ఎలుక)", "Frog (కప్ప)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "The sugar present in milk is?",
+            q_tel: "పాలలో ఉండే చక్కెర పేరు ఏమిటి?",
+            options: ["Sucrose (సుక్రోజ్)", "Fructose (ఫ్రక్టోజ్)", "Lactose (లాక్టోజ్)", "Maltose (మాల్టోజ్)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Which tissue transports water in plants?",
+            q_tel: "మొక్కలలో నీటిని సరఫరా చేసే కణజాలం ఏది?",
+            options: ["Xylem (దారువు)", "Phloem (పోషక కణజాలం)", "Parenchyma (మృదు కణజాలం)", "Aerenchyma (వాయుగత కణజాలం)"], 
+            ans: 0 
+        },
+        { 
+            q_eng: "'Oncology' is the study of?",
+            q_tel: "'ఆంకాలజీ' (Oncology) అనగా దేని అధ్యయనం?",
+            options: ["Birds (పక్షులు)", "Bones (ఎముకలు)", "Cancer (కాన్సర్)", "Kidneys (మూత్రపిండాలు)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "When is World Health Day celebrated?",
+            q_tel: "ప్రపంచ ఆరోగ్య దినోత్సవం (World Health Day) ఎప్పుడు జరుపుకుంటారు?",
+            options: ["April 7 (ఏప్రిల్ 7)", "June 5 (జూన్ 5)", "December 1 (డిసెంబర్ 1)", "March 22 (మార్చి 22)"], 
+            ans: 0 
+        },
+        { 
+            q_eng: "Which of the following is NOT a renewable energy source?",
+            q_tel: "కింది వాటిలో ఏది 'పునరుత్పాదక శక్తి వనరు' కాదు?",
+            options: ["Solar Energy (సౌరశక్తి)", "Wind Energy (పవనశక్తి)", "Coal (బొగ్గు)", "Water (నీరు)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Vegetative propagation in Bryophyllum takes place through?",
+            q_tel: "బ్రయోఫిల్లం (రణపాల) మొక్కలో శాఖీయోత్పత్తి దేని ద్వారా జరుగుతుంది?",
+            options: ["Stem (కాండం)", "Root (వేరు)", "Leaf (పత్రం/ఆకు)", "Flower (పువ్వు)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Which is the largest gland in the human body?",
+            q_tel: "మానవ శరీరంలో అతి పెద్ద గ్రంథి ఏది?",
+            options: ["Thyroid (థైరాయిడ్)", "Pituitary (పిట్యూటరీ)", "Liver (కాలేయం)", "Pancreas (క్లోమం)"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Tikka disease is related to which crop?",
+            q_tel: "టిక్కా తెగులు ఏ పంటకు వస్తుంది?",
+            options: ["Groundnut (వేరుశెనగ)", "Paddy (వరి)", "Sugarcane (చెరకు)", "Cotton (పత్తి)"], 
+            ans: 0 
+        },
+        { 
+            q_eng: "Which of the following is present in Plant cell but absent in Animal cell?",
+            q_tel: "జంతు కణంలో లేనిది, వృక్ష కణంలో మాత్రమే ఉండేది ఏది?",
+            options: ["Mitochondria (మైటోకాండ్రియా)", "Cell Wall (కణ కవచం)", "Nucleus (కేంద్రకం)", "Ribosomes (రిబోజోమ్స్)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Which gas is the main cause of Global Warming?",
+            q_tel: "గ్లోబల్ వార్మింగ్ కు ప్రధాన కారణమైన వాయువు?",
+            options: ["Oxygen", "Nitrogen", "Carbon dioxide (CO2)", "Helium"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "Rearing of Silkworms is called?",
+            q_tel: "పట్టు పురుగుల పెంపకాన్ని ఏమని పిలుస్తారు?",
+            options: ["Apiculture (ఎపికల్చర్)", "Sericulture (సెరికల్చర్)", "Pisciculture (పిసికల్చర్)", "Horticulture (హార్టికల్చర్)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Who discovered the Vaccine?",
+            q_tel: "టీకా మందును (Vaccine) కనుగొన్న శాస్త్రవేత్త?",
+            options: ["Alexander Fleming", "Louis Pasteur", "Edward Jenner", "Robert Koch"], 
+            ans: 2 
+        },
+        { 
+            q_eng: "What is the larva stage of a frog called?",
+            q_tel: "కప్ప జీవిత చరిత్రలో లార్వా దశను ఏమంటారు?",
+            options: ["Caterpillar (గొంగళి పురుగు)", "Tadpole (టాడ్ పోల్)", "Maggot (మేగట్)", "Nymph (నింఫ్)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Seeds dispersed by wind are usually?",
+            q_tel: "గాలి ద్వారా వ్యాప్తి చెందే విత్తనాలు సాధారణంగా ఎలా ఉంటాయి?",
+            options: ["Heavier (బరువుగా)", "Light & Winged (తేలికగా, రెక్కలు కలిగి)", "Thorny (ముళ్ళు కలిగి)", "Sticky (జిగురుగా)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Bacteria present in the root nodules of Legume plants?",
+            q_tel: "లెగ్యూమ్ (పప్పు జాతి) మొక్కల వేరు బుడిపెల్లో ఉండే బాక్టీరియా?",
+            options: ["Lactobacillus", "Rhizobium (రైజోబియం)", "Yeast", "Virus"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Total number of bones in human body?",
+            q_tel: "మానవ శరీరంలో ఉండే మొత్తం ఎముకల సంఖ్య?",
+            options: ["206", "208", "300", "180"], 
+            ans: 0 
+        },
+        { 
+            q_eng: "Red Data Book contains information about?",
+            q_tel: "'రెడ్ డేటా బుక్' (Red Data Book) దేని గురించి తెలియజేస్తుంది?",
+            options: ["Endangered Species (అంతరించిపోతున్న జీవజాతులు)", "New Species (కొత్త జాతులు)", "Marine Life (సముద్ర జీవులు)", "Forest Area (అటవీ విస్తీర్ణం)"], 
+            ans: 0 
+        },
+        { 
+            q_eng: "To prevent Scurvy, which food should be taken?",
+            q_tel: "స్కర్వీ వ్యాధి నివారణకు ఏ ఆహారం తీసుకోవాలి?",
+            options: ["Milk (పాలు)", "Citrus Fruits (నిమ్మ, నారింజ జాతి పండ్లు)", "Meat (మాంసం)", "Bread (బ్రెడ్)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Who introduced the 'Heuristic Method' in Science teaching?",
+            q_tel: "విజ్ఞాన శాస్త్ర బోధనలో 'అన్వేషణ పద్ధతి' (Heuristic Method) ని ప్రవేశపెట్టింది ఎవరు?",
+            options: ["Kilpatrick", "H.E. Armstrong", "Herbert Spencer", "John Dewey"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "What is a 'Herbarium'?",
+            q_tel: "'హెర్బేరియం' (Herbarium) అనగా ఏమిటి?",
+            options: ["Living animals collection", "Collection of dried plant specimens (ఎండబెట్టిన మొక్కల నమూనాల సేకరణ)", "Chemicals collection", "Rocks collection"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "What is the first step in Project Method?",
+            q_tel: "ప్రాజెక్టు పద్ధతిలో మొదటి సోపానం ఏది?",
+            options: ["Selection of Project (ప్రాజెక్టు ఎంపిక)", "Providing a Situation (పరిస్థితిని కల్పించడం)", "Planning (ప్రణాళిక రచన)", "Evaluation (మూల్యాంకనం)"], 
+            ans: 1 
+        },
+        { 
+            q_eng: "Unit for measuring Sound intensity?",
+            q_tel: "ధ్వని తీవ్రతను కొలిచే ప్రమాణం ఏది?",
+            options: ["Hertz (హెర్ట్జ్)", "Decibels (డెసిబెల్స్ - dB)", "Meters (మీటర్లు)", "Pascal (పాస్కల్)"], 
+            ans: 1 
+        }
+    ];
+
+    const container = document.getElementById('questions-container');
+
+    // Load Questions
+    questions.forEach((item, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.classList.add('question-box');
+        
+        let optionsHtml = '';
+        item.options.forEach((opt, i) => {
+            optionsHtml += `
+                <label id="q${index}_opt${i}">
+                    <input type="radio" name="q${index}" value="${i}"> 
+                    <span style="margin-left:8px;">${opt}</span>
+                </label>`;
+        });
+
+        qDiv.innerHTML = `
+            <div class="q-header">
+                <div class="q-num">Q${index + 1}</div>
+                <div>
+                    <span class="q-text-eng">${item.q_eng}</span>
+                    <span class="q-text-tel">${item.q_tel}</span>
+                </div>
+            </div>
+            <div class="options">${optionsHtml}</div>
+            <div id="ans${index}" class="explanation"></div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    // Timer Logic
+    let time = 15 * 60; // 15 minutes
+    const timerElement = document.getElementById('timer');
+    
+    const countdown = setInterval(() => {
+        const minutes = Math.floor(time / 60);
+        let seconds = time % 60;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+        
+        timerElement.innerHTML = `⏳ Time Left: ${minutes}:${seconds}`;
+        
+        if (time <= 0) {
+            clearInterval(countdown);
+            submitQuiz();
+            alert("Time's up! Your test has been submitted automatically.");
+        } else {
+            time--;
+        }
+    }, 1000);
+
+    // Submit Logic
+    function submitQuiz() {
+        clearInterval(countdown);
+        let score = 0;
+        
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const ansDiv = document.getElementById(`ans${index}`);
+            const correctOptIndex = item.ans;
+            
+            // Disable inputs
+            const inputs = document.getElementsByName(`q${index}`);
+            inputs.forEach(input => input.disabled = true);
+
+            // Highlight Correct Answer
+            const correctLabel = document.getElementById(`q${index}_opt${correctOptIndex}`);
+            if(correctLabel) {
+                correctLabel.classList.add('correct-answer');
+                correctLabel.innerHTML += ' ✅';
+            }
+
+            if (selected) {
+                const userVal = parseInt(selected.value);
+                if (userVal === correctOptIndex) {
+                    score++;
+                } else {
+                    // Highlight Wrong Answer
+                    const selectedLabel = document.getElementById(`q${index}_opt${userVal}`);
+                    selectedLabel.classList.add('wrong-answer');
+                    selectedLabel.innerHTML += ' ❌';
+                }
+            }
+            
+            // Show correct answer text
+            ansDiv.style.display = 'block';
+            ansDiv.innerHTML = `<strong>Correct Answer:</strong> ${item.options[correctOptIndex]}`;
+        });
+
+        // Show Result
+        document.querySelector('.submit-btn').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        
+        const percentage = Math.round((score / 30) * 100);
+        let msg = percentage >= 80 ? "Excellent!" : (percentage >= 50 ? "Good Job!" : "Needs Improvement.");
+        
+        document.getElementById('score-display').innerHTML = `
+            Score: ${score} / 30 <br>
+            <span style="font-size:18px; color:#555;">(${percentage}%) - ${msg}</span>
+        `;
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
